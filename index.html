@@ -3372,6 +3372,100 @@ function runSelfTest(){
 }
 if (typeof SELFTEST !== 'undefined' && SELFTEST) setTimeout(runSelfTest, 300);
 // LAYERS-JS-END
+// ===================== v36：前の画面に戻る・LINE用コピー（内容＋院名のリスト） =====================
+var NAV_STACK = [], NAV_LAST = null, NAV_RESTORING = false, NAV_HIST = false;
+function navSnap(){ return {LEVEL: LEVEL, SENIOR: SENIOR, AREA: AREA, THEME: THEME, CUR_ITEM: CUR_ITEM, CUR_STORE: CUR_STORE, STORE_TAB: STORE_TAB, PREV: PREV, y: 0}; }
+function navKey(s){ return [s.LEVEL, s.SENIOR, s.AREA, s.LEVEL === 'store' ? '' : s.THEME, s.THEME === 'item' ? s.CUR_ITEM : '', s.LEVEL === 'store' ? s.CUR_STORE : ''].join('|'); }
+function navName(p){
+  if (p.LEVEL === 'store') return p.CUR_STORE || 'お店';
+  if (p.THEME === 'item') { var x = null; STORES.some(function(s){ return (s.items || []).some(function(i){ if (i.key === p.CUR_ITEM) { x = i.label; return true; } }); }); x = x || 'チェック項目'; return x.length > 12 ? x.slice(0, 11) + '…' : x; }
+  if (p.THEME === 'menu') return 'ダッシュボード';
+  return PAGE_NAME[p.THEME] || '前の画面';
+}
+function navBack(){
+  var p = NAV_STACK.pop();
+  if (!p) { go('menu'); return; }
+  LEVEL = p.LEVEL; SENIOR = p.SENIOR; AREA = p.AREA; THEME = p.THEME; CUR_ITEM = p.CUR_ITEM; CUR_STORE = p.CUR_STORE; STORE_TAB = p.STORE_TAB; PREV = p.PREV;
+  NAV_RESTORING = true;
+  try { render(); } finally { NAV_RESTORING = false; }
+  window.scrollTo(0, p.y || 0);
+}
+function goBack(){ navBack(); }
+var NAV_CAN_HIST = (typeof google === 'undefined' || !google.script) && !!(window.history && history.pushState);
+if (NAV_CAN_HIST) window.addEventListener('popstate', function(){ if (NAV_STACK.length) navBack(); });
+function navBackBtn(){
+  var c = document.getElementById('crumbs'); if (!c) return;
+  var old = c.querySelector('.back'), p = NAV_STACK[NAV_STACK.length - 1];
+  if (!p) return;
+  var html = '<button class="back" onclick="goBack()"><b>‹</b>戻る（' + esc(navName(p)) + '）</button>';
+  if (old) old.outerHTML = html; else c.insertAdjacentHTML('afterbegin', html);
+}
+var _renderV36 = render;
+render = function(){
+  if (NAV_LAST) NAV_LAST.y = window.pageYOffset || 0;
+  _renderV36();
+  if (STORE_MODE) return;
+  var cur = navSnap();
+  if (!NAV_RESTORING && NAV_LAST && navKey(cur) !== navKey(NAV_LAST)) {
+    NAV_STACK.push(NAV_LAST); if (NAV_STACK.length > 50) NAV_STACK.shift();
+    if (NAV_CAN_HIST) { try { history.pushState({mk: NAV_STACK.length}, ''); NAV_HIST = true; } catch (e) { NAV_CAN_HIST = false; } }
+  }
+  NAV_LAST = cur;
+  navBackBtn();
+};
+
+// --- LINE用：内容＋院名のリストだけ ---
+function lineData(x){
+  if (x.key === 'up') {
+    var list = levelStores();
+    return {title: 'UPマークの更新', body: 'キャッチの日付が今日になっていません。SALON BOARDの掲載管理→サロントップのキャッチの日付を今日に更新してください。',
+      stores: list.filter(function(s){ return s.catchIsToday === false; }).map(function(s){ return s.name; }),
+      judged: list.filter(function(s){ return s.catchIsToday === true || s.catchIsToday === false; }).length};
+  }
+  var r0 = x.ng.concat(x.warn)[0], how = r0 && r0.i && r0.i.todo ? String(r0.i.todo).replace(/「GBP [^」]*」/, '「正式な店名」') : '';
+  var body = COUNT_TARGET[x.key] ? x.label + 'に届いていない（ペース遅れ含む）お店です。' : (how ? how.replace(/。?$/, '。') : x.label + 'ができていません。');
+  return {title: x.label, body: body, stores: x.ng.concat(x.warn).map(function(r){ return r.s.name; }), judged: x.ng.length + x.warn.length + x.ok.length};
+}
+function lineText(d){
+  var dt = DATA.today, out = ['【' + d.title + '｜' + dt.m + '/' + dt.d + '】', d.body, ''];
+  if (d.stores.length) d.stores.forEach(function(n){ out.push('・' + n); });
+  else out.push(d.judged ? '対象の院はありません。ありがとうございます！' : 'まだ判定前です');
+  return out.join('\n');
+}
+function lineAllText(){
+  var secs = itemStats().map(lineData).filter(function(d){ return d.stores.length; });
+  if (!secs.length) return '【毎日のチェック｜' + DATA.today.m + '/' + DATA.today.d + '】\nできていない院はありません。ありがとうございます！';
+  return secs.map(lineText).join('\n\n');
+}
+function copyLineItem(k){ var x = itemStats().filter(function(y){ return y.key === k; })[0]; if (x) copyText(lineText(lineData(x)), 'LINE用の文章をコピーしました'); }
+function copyLineAll(){ copyText(lineAllText(), 'LINE用の文章をコピーしました'); }
+function lineBox(text, onclick, label){
+  return '<div class="linebox"><div class="lbh"><b>LINEで共有</b><button class="pbtn" onclick="' + onclick + '">' + label + '</button></div><pre>' + esc(text) + '</pre></div>';
+}
+var _viewItemV36 = viewItem;
+viewItem = function(){
+  var h = _viewItemV36(), x = itemStats().filter(function(y){ return y.key === CUR_ITEM; })[0];
+  if (!x) return h;
+  var box = lineBox(lineText(lineData(x)), 'copyLineItem(\'' + x.key + '\')', 'LINE用にコピー');
+  var k = h.indexOf('</h1></div>');
+  return k >= 0 ? h.slice(0, k + 11) + box + h.slice(k + 11) : box + h;
+};
+var _viewChecksV36 = viewChecks;
+viewChecks = function(){
+  var h = _viewChecksV36(), n = itemStats().map(lineData).filter(function(d){ return d.stores.length; }).length;
+  var box = '<div class="linebox"><div class="lbh"><b>LINEで共有</b><button class="pbtn" onclick="copyLineAll()">できていない項目をまとめてコピー（' + n + '項目）</button></div><small>項目ごとに「内容＋院名のリスト」だけの文章になります。1項目だけ送るときは、項目を押した先の「LINE用にコピー」を使ってください。</small></div>';
+  var k = h.indexOf('</div></div><div class="mlist">');
+  return k >= 0 ? h.slice(0, k + 12) + box + h.slice(k + 12) : box + h;
+};
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.linebox{background:#fff;border:1px solid #d9e7d0;border-left:4px solid #06c755;border-radius:12px;padding:12px 14px;margin:14px 0}' +
+    '.linebox .lbh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}' +
+    '.linebox .lbh b{color:#06a046;font-size:14px}.linebox .pbtn{background:#06c755!important;color:#fff!important;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}' +
+    '.linebox pre{white-space:pre-wrap;margin:0;font:13px/1.6 inherit;font-family:inherit;color:#333;background:#f7f8f7;border-radius:8px;padding:10px;max-height:220px;overflow:auto}' +
+    '.linebox small{color:#666;font-size:12px}';
+  document.head.appendChild(st);
+})();
 prepare();
 render();
 </script>

@@ -1210,6 +1210,7 @@ function render(){
 }
 function storeBar(){
   return '<div class="storebar"><b>' + esc(STORE_MODE) + '</b>の画面です（このお店のことだけ出ています）<span class="sp"></span>' +
+    (String(BASE_URL).indexOf(STORE_BASE) === 0 ? '' : '<a class="lnk" style="background:#fff3cd;font-weight:700" target="_blank" href="' + storeUrl(STORE_MODE) + '">新しいURL（ログイン不要）はこちら→</a> ') +
     '</div>';
 }
 function staleWarn(){
@@ -1712,7 +1713,9 @@ function shareText(){
   return out.join('\n');
 }
 function copyShare(){ copyText(document.getElementById('shareText').value, 'コピーしました'); }
-function copyStoreUrl(name){ copyText(BASE_URL + '?key=' + encodeURIComponent(KEY) + '&store=' + encodeURIComponent(name), name + '用のURLをコピーしました'); }
+var STORE_BASE = 'https://movekaraki-cyber.github.io/marke-dashboard/';
+function storeUrl(name){ return STORE_BASE + '?key=' + encodeURIComponent(KEY) + '&store=' + encodeURIComponent(name); }
+function copyStoreUrl(name){ copyText(storeUrl(name), name + '用のURLをコピーしました'); }
 function copyText(t, msg){
   var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
   try { document.execCommand('copy'); toast(msg); } catch(e) { toast('コピーできませんでした'); }

@@ -3476,17 +3476,24 @@ alarmText = function(s){
   list.forEach(function(a){ var h = a.how ? String(a.how) : ''; L.push('・' + a.text + (h ? '\n　→ ' + h : '')); });
   return L.join('\n');
 };
+function alertGroup(a){
+  var t = String(a.text), m = t.match(/新規の着地見込み\s*(\d+)人／目標(\d+)人/);
+  if (m) return {k: 'acq', title: '新規の着地見込みが目標に届かない', body: '新規枠が足りているか（新規枠モニター）確認し、クーポン・キャッチ・口コミのお願い・GBP投稿を見直してください。', note: m[1] + '/' + m[2] + '人'};
+  var base = alertBase(a);
+  if (/\d/.test(base)) return {k: base.replace(/[\d.]+/g, '#'), title: base.replace(/\s*[\d.]+\S*/g, '').trim() || base, body: alertHow(a) || base, note: t};
+  return {k: base, title: base, body: alertHow(a) || base, note: ''};
+}
 mgAlarmText = function(mg, list){
   var groups = {}, order = [];
   list.filter(isAlarm).forEach(function(s){
     s.alerts.filter(function(a){ return a.sev === 'r'; }).forEach(function(a){
-      var k = alertBase(a);
-      if (!groups[k]) { groups[k] = {title: k, body: alertHow(a) || k, stores: [], judged: 1}; order.push(k); }
-      if (groups[k].stores.indexOf(s.name) < 0) groups[k].stores.push(s.name);
+      var g = alertGroup(a);
+      if (!groups[g.k]) { groups[g.k] = {title: g.title, body: g.body.replace(/。?$/, '。'), stores: [], seen: {}, judged: 1}; order.push(g.k); }
+      if (!groups[g.k].seen[s.name]) { groups[g.k].seen[s.name] = 1; groups[g.k].stores.push(s.name + (g.note ? '（' + g.note + '）' : '')); }
     });
   });
   if (!order.length) return '【' + mgLabel(mg) + '｜' + DATA.today.m + '/' + DATA.today.d + '】\n今日中の対応が必要な院はありません。ありがとうございます！';
-  return order.map(function(k){ var g = groups[k]; g.body = g.body.replace(/。?$/, '。'); return lineText(g); }).join('\n\n');
+  return order.map(function(k){ return lineText(groups[k]); }).join('\n\n');
 };
 prepare();
 render();

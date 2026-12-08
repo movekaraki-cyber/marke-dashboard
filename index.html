@@ -1041,6 +1041,16 @@ ul.aul .awhy{display:block;font-size:11px;color:#8a6d1e;font-weight:700}
 @media (max-width:600px){
   .tw2 table.t2 tbody td:first-child,.tw2 table.t2 thead tr:first-child th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 0 #eef3f8}
 }
+.stabs .sbadge.o{background:#ff9500}
+@media (max-width:400px){ .pbtn{white-space:normal;text-align:center} }
+.uxqs{display:none;position:absolute;top:100%;right:0;left:0;min-width:220px;margin-top:4px;background:#fff;border:1px solid #dbe6ef;border-radius:10px;box-shadow:0 8px 24px rgba(20,43,80,.15);z-index:50;max-height:320px;overflow:auto}
+.uxqs button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 12px;cursor:pointer;border-bottom:1px solid #f0f4f8}
+.uxqs button:hover{background:#f3f7fb}
+.uxqs b{display:block;font-size:13px;color:#203452}
+.uxqs small{font-size:11px;color:#617995}
+.uxqn{padding:10px 12px;font-size:12px;color:#617995}
+.uxqs{left:auto!important;right:0;width:260px;max-width:calc(100vw - 24px)}
+@media (max-width:600px){ .stabs{flex-wrap:wrap;overflow:visible;row-gap:4px} .stabs button{padding:6px 11px;font-size:13px} }
 
 /* ===== v6：新患の推移 ===== */
 .tpanel{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;padding:18px 20px;margin:16px 0}
@@ -3998,6 +4008,93 @@ openHelp = function(){
       if (box.innerHTML.indexOf('uxacqhelp') < 0) { var last = box.querySelector('.primary'); var add = '<div class="hlay uxacqhelp"><b>新規集客の見方</b><ul><li><b>着地見込み</b>：今のペースのまま月末までいったときの人数。</li><li><b>どこから来たか（経路別）</b>：HPB・Google・HP・紹介などの経路ごとに、月末の見込みと先月との差。<b>↑増えている／↓減っている</b>は直近3か月の平均とくらべて15%以上の変化です。</li></ul></div>'; if (last) last.insertAdjacentHTML('beforebegin', add); else box.insertAdjacentHTML('beforeend', add); }
     }
   } catch (e) {}
+};
+// ===== 11回目以降 =====
+// 院の画面では「拡張機能で…」の説明を出さない（院長さんには操作できないため）
+var UX_EXT_NOTE = '本部で毎朝自動で読み取ります。院での作業はいりません。';
+var _uxJaV42e = uxJa;
+uxJa = function(h){
+  h = _uxJaV42e(h);
+  if (!STORE_MODE) return h;
+  return h
+    .replace('Googleマップは拡張機能で読み取り', '本部で読み取り中')
+    .replace('拡張機能の「Googleを今すぐ確認」で読み取り', '本部で読み取り中')
+    .replace(/Chromeの拡張機能「マーケ進捗チェック」で「Googleを今すぐ確認」を押すと、オーナー画面からサービス・商品・写真を読み取ります（20〜30分）。/, UX_EXT_NOTE)
+    .replace(/Googleマップの順位と近くの院は、拡張機能の「Googleを今すぐ確認」（毎朝10:15に自動）で読み取ります。(HPBの登録エリアは毎日12時の自動チェックで読み取ります。)?/, UX_EXT_NOTE)
+    .replace(/Googleマップの順位は拡張機能の「Googleを今すぐ確認」で、HPBの登録エリア順位は毎日12時の自動チェックで読み取ります。/, UX_EXT_NOTE)
+    .replace(/まだ診断していません。拡張機能の「Googleを今すぐ確認」で読み取ります（毎朝10:15にも自動）。/g, 'まだ診断していません。' + UX_EXT_NOTE)
+    .replace(/まだ診断していません。拡張機能の「Googleを今すぐ確認」で読み取ります。/g, 'まだ診断していません。' + UX_EXT_NOTE)
+    .replace(/>未</g, '>未取得<');
+};
+// 「数字が古いかも」には、どうすればいいかも書く
+if (typeof staleWarn === 'function') {
+  var _staleWarnV42 = staleWarn;
+  staleWarn = function(){
+    var h = _staleWarnV42.apply(this, arguments);
+    return h ? h.replace('数字が古いかもしれません。', '数字が古いかもしれません。' + (STORE_MODE ? 'お店の画面の「いま確認する」を押すと、ホットペッパーの数字を読み直せます。' : 'お店の画面の「いま確認する」で、そのお店だけ読み直せます。')) : h;
+  };
+}
+// 「0/1日」のような数字だけのバッジに意味を足す
+var _renderV42e = render;
+render = function(){
+  var r = _renderV42e.apply(this, arguments);
+  try {
+    if (THEME === 'item' && CUR_ITEM === 'up') [].forEach.call(document.querySelectorAll('#main *'), function(el){ if (el.children.length === 0 && /^\d+\/\d+日$/.test(el.textContent.trim())) el.textContent = '更新 ' + el.textContent.trim(); });
+  } catch (e) {}
+  return r;
+};
+// 「やること」タブの数字を、今日中の件数にそろえる（上の「今日中に2つ」と合わせる）
+var _storeTabBarV42 = storeTabBar;
+storeTabBar = function(s){
+  var h = _storeTabBarV42(s), r = s.alerts.filter(function(a){ return a.sev === 'r'; }).length, o = s.alerts.filter(function(a){ return a.sev === 'o'; }).length;
+  return h.replace(/<span class="sbadge">\d+<\/span>/, r ? '<span class="sbadge" title="今日中にやること">今日' + r + '</span>' : o ? '<span class="sbadge o" title="今月中にやること">' + o + '</span>' : '');
+};
+// 院の画面では、自分あての「アラーム文をコピー」は出さない
+var _uxJaV42f = uxJa;
+uxJa = function(h){
+  h = _uxJaV42f(h);
+  return STORE_MODE ? h.replace(/<button class="lnk" onclick="copyStoreMsg\('[^']*'\)">アラーム文をコピー<\/button>/g, '') : h;
+};
+// ホットペッパーの読み取りが空っぽ（失敗）のときは「0点」と出さず、読み直しを案内
+function uxHpbEmpty(s){ var p = s && s.hpbProfile; return !!(p && !p.catchLen && !p.photoCount && !p.couponTotal && !p.menuCount && !p.staffCount && !p.introLen); }
+var _hpbAuditV42 = hpbAudit;
+hpbAudit = function(s){ return uxHpbEmpty(s) ? null : _hpbAuditV42.apply(this, arguments); };
+var _auditBlockV42 = auditBlock;
+auditBlock = function(title, ch, a, s, updated){
+  if (ch === 'hpb' && !a && uxHpbEmpty(s)) return '<div class="aud none"><div class="audh"><b>' + title + '</b></div><div class="muted">前回の読み取り（' + esc(s.hpbProfile.updatedAt || '') + '）で掲載ページの中身が読めませんでした。点数はまだ出ていません。' + (STORE_MODE ? 'お店の画面の「↻ いま確認する」を押すと読み直します。' : '「↻ いま確認する」か、次の自動チェック（12時・20時）で読み直します。') + '</div></div>';
+  return _auditBlockV42.apply(this, arguments);
+};
+// お店さがし：入れた文字にあうお店を、下に一覧で出す（スマホでも押すだけ）
+var _qStoreV42 = qStore;
+qStore = function(v, force){
+  var box = document.getElementById('uxqs'), inp = document.getElementById('qstore');
+  if (!box && inp) { inp.parentNode.style.position = 'relative'; inp.insertAdjacentHTML('afterend', '<div id="uxqs" class="uxqs"></div>'); box = document.getElementById('uxqs'); inp.addEventListener('blur', function(){ setTimeout(function(){ var b = document.getElementById('uxqs'); if (b) b.style.display = 'none'; }, 200); }); }
+  var t = String(v || '').trim();
+  var hits = t ? scope().filter(function(s){ return s.name.indexOf(t) >= 0 || (s.gbpName || '').indexOf(t) >= 0; }).slice(0, 8) : [];
+  if (box) {
+    box.innerHTML = !t ? '' : hits.length ? hits.map(function(s){ return '<button onmousedown="event.preventDefault()" onclick="document.getElementById(\'qstore\').value=\'\';document.getElementById(\'uxqs\').style.display=\'none\';openStore(\'' + esc(s.name) + '\')"><b>' + esc(s.name) + '</b><small>' + esc(mgLabel(s.area)) + '</small></button>'; }).join('') : '<div class="uxqn">「' + esc(t) + '」にあうお店がありません</div>';
+    box.style.display = t ? 'block' : 'none';
+  }
+  if (inp && inp.getAttribute('list')) inp.removeAttribute('list');
+  if (force && hits.length) { var ex = hits.filter(function(s){ return s.name === t; })[0] || hits[0]; if (box) box.style.display = 'none'; if (inp) inp.value = ''; openStore(ex.name); }
+};
+// さがす欄の▼（ブラウザの候補）は使わず、上の一覧に一本化
+var _renderV42f = render;
+render = function(){ var r = _renderV42f.apply(this, arguments); try { var q = document.getElementById('qstore'); if (q && q.getAttribute('list')) q.removeAttribute('list'); } catch (e) {} return r; };
+// お店の画面のタブ名を、初めての人にもわかる言葉に（中身はそのまま）
+STORE_TABS = STORE_TABS.map(function(t){ return t[0] === 'gbp' ? ['gbp', 'Google写真・商品'] : t[0] === 'comp' ? ['comp', '近くの院と比較'] : t; });
+var _renderV42g = render;
+render = function(){
+  var r = _renderV42g.apply(this, arguments);
+  try {
+    var m = document.getElementById('main'); if (!m) return r;
+    // 小さな略語ラベル「G：」「G」「HPB」をわかる言葉に
+    var w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { if (/^G：/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/^G：/, 'Google：'); }
+    [].forEach.call(m.querySelectorAll('.mk2'), function(e){ if (e.textContent === 'G') e.textContent = 'Google'; });
+    [].forEach.call(m.querySelectorAll('.stile .stt'), function(e){ var t = e.firstChild; if (t && t.nodeType === 3) { if (t.nodeValue.trim() === 'GBP') t.nodeValue = 'Google写真・商品'; else if (t.nodeValue.trim() === '順位') t.nodeValue = '検索の順位'; } });
+  } catch (e) {}
+  return r;
 };
 
 prepare();

@@ -966,6 +966,35 @@ svg.rtrend{width:100%;height:auto;display:block;margin-top:6px}
 .rnote{font-size:11px;color:var(--sub);margin-top:6px}
 @media (max-width:760px){ .rins{grid-template-columns:1fr} }
 
+/* ===== v41：経路別カード ===== */
+.rsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 12px}
+.rsum>div{background:#f6f9fc;border-radius:8px;padding:10px 12px;min-width:0}
+.rsum>div:first-child{background:linear-gradient(120deg,#142b50,#1d3a66);color:#fff}
+.rsum small{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsum>div:first-child small,.rsum>div:first-child span{color:#b6d0e3}
+.rsum b{display:block;font-size:24px;font-weight:600;margin:2px 0;font-variant-numeric:tabular-nums}
+.rsum b i{font-style:normal;font-size:12px;margin-left:2px;color:var(--sub);font-weight:500}
+.rsum>div:first-child b i{color:#81d8d0}
+.rsum span{display:block;font-size:11px;color:var(--sub)}
+.rcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rcard{border:1px solid #e3ebf3;border-radius:10px;padding:10px 12px 8px;background:#fff;min-width:0}
+.rcard.up{border-color:#bfe5c8;background:#fbfefb}.rcard.dn{border-color:#f5c6cb;background:#fffbfb}
+.rch{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#203452}
+.rch i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.rch em{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.rch em.up{color:var(--green-d);background:#e6f5ea}.rch em.dn{color:var(--red);background:#fdecee}
+.rcn{display:flex;align-items:baseline;gap:4px;margin:4px 0 0}
+.rcn b{font-size:28px;font-weight:600;letter-spacing:-.02em;color:#203452;font-variant-numeric:tabular-nums}
+.rcn small{font-size:12px;color:var(--sub)}
+.rcn .rcs{margin-left:auto;font-size:11px;color:var(--sub)}
+.rcm{font-size:11px;color:#617995;margin:2px 0 4px}
+.rcm .up{color:var(--green-d);font-weight:700}.rcm .dn{color:var(--red);font-weight:700}
+svg.rmini{width:100%;height:56px;display:block}
+.rcf{display:flex;justify-content:space-between;font-size:10px;color:#9fb2c6}
+.rmnone{font-size:11px;color:#9fb2c6;padding:18px 0;text-align:center}
+@media (max-width:900px){ .rcards{grid-template-columns:repeat(2,1fr)} .rsum{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:480px){ .rcards{grid-template-columns:1fr} }
+
 /* ===== v6：新患の推移 ===== */
 .tpanel{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;padding:18px 20px;margin:16px 0}
 .tph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -3721,6 +3750,73 @@ viewStore = function(){
   var depth = 0, re = /<div\b|<\/div>/g, m; re.lastIndex = j;
   while ((m = re.exec(h))) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) { var e = m.index + 6; return h.slice(0, e) + p + h.slice(e); } }
   return h;
+};
+
+// ===================== v41：経路別を見やすく（経路ごとのカード＋小さなグラフ） =====================
+function rMini(vals, color, cur){
+  var ok = vals.filter(function(v){ return v !== null; });
+  if (ok.length < 2) return '<div class="rmnone">推移のデータがありません</div>';
+  var mx = Math.max.apply(null, ok.concat([1])) * 1.15, W = 220, H = 56, n = vals.length, px = function(i){ return 4 + i / (n - 1) * (W - 8); }, py = function(v){ return H - 4 - v / mx * (H - 10); };
+  var d = '', fc = '', prev = null, area = '';
+  vals.forEach(function(v, i){
+    if (v === null) { prev = null; return; }
+    var xy = px(i).toFixed(1) + ',' + py(v).toFixed(1);
+    if (i === n - 1 && cur) { if (prev) fc = 'M' + prev + 'L' + xy; }
+    else { d += (prev ? 'L' : 'M') + xy; }
+    prev = xy;
+  });
+  var li = n - 1, lv = vals[li];
+  var dots = lv === null ? '' : '<circle cx="' + px(li).toFixed(1) + '" cy="' + py(lv).toFixed(1) + '" r="3.2" fill="#fff" stroke="' + color + '" stroke-width="2"/>';
+  return '<svg class="rmini" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><line x1="4" x2="' + (W - 4) + '" y1="' + (H - 4) + '" y2="' + (H - 4) + '" stroke="#e8eef5"/>' +
+    (d ? '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
+    (fc ? '<path d="' + fc + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-dasharray="3 3"/>' : '') + dots + '</svg>';
+}
+function rCards(rd){
+  var c = rd.cur, ms = rd.months, last = ms.length ? ms[ms.length - 1] : null, yoy = ms.length && ms[0].m === c.m ? ms[0] : null;
+  var past3 = ms.filter(function(m){ return m.has; }).slice(-3);
+  var ft = c.f.reduce(function(a, b){ return a + b; }, 0);
+  var cards = ROUTE_DEF.map(function(d, j){
+    var f = c.has ? c.f[j] : null, lm = last && last.has ? last.v[j] : null, yy = yoy && yoy.has ? yoy.v[j] : null;
+    var avg3 = past3.length ? past3.reduce(function(t, m){ return t + m.v[j]; }, 0) / past3.length : null;
+    var dif = f !== null && lm !== null ? f - lm : null;
+    var trend = '';
+    if (!c.early && f !== null && avg3 !== null && Math.abs(f - avg3) >= 3) { var p = avg3 ? Math.round((f - avg3) / avg3 * 100) : null; if (p === null || p >= 15) trend = 'up'; else if (p <= -15) trend = 'dn'; }
+    var sp = ms.map(function(m){ return m.has ? m.v[j] : null; }).concat([f]);
+    return {j: j, f: f === null ? -1 : f, html: '<div class="rcard ' + trend + '">' +
+      '<div class="rch"><span><i style="background:' + d.color + '"></i>' + esc(d.short) + '</span>' + (trend === 'up' ? '<em class="up">↑ 伸びている</em>' : trend === 'dn' ? '<em class="dn">↓ 減っている</em>' : '') + '</div>' +
+      '<div class="rcn"><b>' + (f === null ? '—' : f) + '</b><small>人' + (c.early ? '（参考）' : '') + '</small><span class="rcs">全体の ' + (f === null ? '—' : rPct(f, ft) + '%') + '</span></div>' +
+      '<div class="rcm">今月の実績 ' + (c.has ? c.v[j] : '—') + '人　先月 ' + (lm === null ? '—' : lm + '人') +
+        (c.early || dif === null ? '' : '<span class="' + (dif > 0 ? 'up' : dif < 0 ? 'dn' : '') + '">（' + (dif > 0 ? '+' : '') + dif + '）</span>') + '</div>' +
+      rMini(sp, d.color, true) +
+      '<div class="rcf"><span>' + (ms[0] ? ms[0].m + '月' : '') + '</span><span>前年同月 ' + (yy === null ? '—' : yy + '人') + '</span><span>' + c.m + '月</span></div>' +
+      '</div>'};
+  });
+  cards.sort(function(a, b){ return b.f - a.f; });
+  return '<div class="rcards">' + cards.map(function(x){ return x.html; }).join('') + '</div>';
+}
+function rSummary(rd){
+  var c = rd.cur, last = rd.months.length ? rd.months[rd.months.length - 1] : null, past3 = rd.months.filter(function(m){ return m.has; }).slice(-3);
+  if (!c.has) return '';
+  var ft = c.f.reduce(function(a, b){ return a + b; }, 0), webF = ROUTE_DEF.reduce(function(t, d, j){ return t + (d.web ? c.f[j] : 0); }, 0);
+  var lt = last && last.has ? last.v.reduce(function(a, b){ return a + b; }, 0) : null, lw = last && last.has ? ROUTE_DEF.reduce(function(t, d, j){ return t + (d.web ? last.v[j] : 0); }, 0) : null;
+  var top = ROUTE_DEF.map(function(d, j){ return {d: d, v: c.f[j]}; }).sort(function(a, b){ return b.v - a.v; })[0];
+  return '<div class="rsum">' +
+    '<div><small>今月の着地見込み' + (c.early ? '（参考）' : '') + '</small><b>' + ft + '<i>人</i></b>' + (lt !== null && !c.early ? '<span>先月 ' + lt + '人</span>' : '') + '</div>' +
+    '<div><small>いちばん多い経路</small><b style="color:' + top.d.color + '">' + esc(top.d.short) + '</b><span>' + top.v + '人・全体の' + rPct(top.v, ft) + '%</span></div>' +
+    '<div><small>WEBから来る割合</small><b>' + rPct(webF, ft) + '<i>%</i></b>' + (lt ? '<span>先月 ' + rPct(lw, lt) + '%</span>' : '') + '</div>' +
+    '<div><small>WEB以外（看板・紹介・ポスティングなど）</small><b>' + (ft - webF) + '<i>人</i></b>' + (lt !== null ? '<span>先月 ' + (lt - lw) + '人</span>' : '') + '</div>' +
+    '</div>';
+}
+routePanel = function(list, title){
+  var rd = routeData(list);
+  if (!rd.have) return '';
+  return '<div class="tpanel rpanel"><div class="tph"><div><div class="eyebrow2">NEW PATIENT BY CHANNEL</div><h3>' + esc(title) + '</h3></div><div class="tpsrc">多い順に並べています。↑↓は直近3か月の平均より15%以上の増減。小さなグラフの高さはカードごとの目盛り</div></div>' +
+    rSummary(rd) + rCards(rd) +
+    (rd.cur.early ? '<div class="rnote">月初（実働5日未満）は着地見込みがぶれやすいので、参考にしてください。</div>' : '') +
+    '<details class="okl ttab"><summary>くわしい表を見る（先月比・前年比・12か月平均）</summary>' + routeTable(rd) + '</details>' +
+    '<details class="okl ttab"><summary>全経路を重ねたグラフを見る</summary><div class="rtools" style="margin:8px 0"><button class="' + (ROUTE_MODE === 'num' ? 'on' : '') + '" onclick="setRouteMode(\'num\')">人数</button><button class="' + (ROUTE_MODE === 'pct' ? 'on' : '') + '" onclick="setRouteMode(\'pct\')">割合</button></div>' + routeSvg(rd) + routeLegend() + '</details>' +
+    routeMonthTable(rd) +
+    '<div class="rnote">数字の元：MA進捗管理シート（月別タブ）。着地見込み＝今月の実績 ÷ 実働日数 × 稼働日数（お店ごとに計算して合計）。点線は今月の着地見込み。</div></div>';
 };
 
 prepare();

@@ -931,6 +931,41 @@ body{background:var(--ma-bg)!important;color:var(--ma-ink);font-family:"Inter",-
 .stile.on,.tile.on{border-color:var(--ma-teal)!important;box-shadow:inset 0 -3px 0 var(--ma-teal)!important}
 @media (max-width:600px){ .mhead .ltitle{font-size:26px!important} .mchips button{padding:6px 9px} }
 
+/* ===== v40：新患の経路別分析 ===== */
+.rpanel .rtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rpanel .rtools button{border:1px solid #d5e0ea;background:#fff;color:#35506f;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
+.rpanel .rtools button.on{background:#142b50;border-color:#142b50;color:#fff}
+.rins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}
+.rins>div{background:#f6f9fc;border-radius:8px;padding:10px 12px;font-size:12px;color:#35506f;min-width:0}
+.rins b{display:block;font-size:11px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.rins .up{color:var(--green-d);font-weight:700}.rins .dn{color:var(--red);font-weight:700}
+.rins ul{margin:0;padding-left:16px}.rins li{margin:2px 0}
+svg.rtrend{width:100%;height:auto;display:block;margin-top:6px}
+.rtrend .tg{stroke:#e8eef5;stroke-width:1}
+.rtrend .ty{font-size:10px;fill:#9fb2c6;text-anchor:end}
+.rtrend .tx{font-size:11px;fill:#617995;text-anchor:middle}
+.rtrend .tx.cur{fill:#203452;font-weight:700}
+.rtrend .tyr{font-size:9px;fill:#9fb2c6;text-anchor:middle}
+.rtrend .rl{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.rtrend .rl.fc{stroke-dasharray:4 3}
+.rtrend .rlab{font-size:10px;font-weight:700}
+.rtrend .curband{fill:#81d8d0;fill-opacity:.12}
+.rleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rleg button{border:1px solid #d5e0ea;background:#fff;border-radius:999px;padding:4px 10px 4px 8px;font-size:11px;color:#35506f;cursor:pointer}
+.rleg button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rleg button.off{opacity:.4;text-decoration:line-through}
+.rleg .rlnote{font-size:11px;color:var(--sub);align-self:center;margin-left:4px}
+.rtab{margin-top:12px}
+.rtab td.rn{white-space:nowrap}
+.rtab td.rn i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.rtab td small{display:block;font-size:10px;color:var(--sub)}
+.rtab .up{color:var(--green-d);font-weight:700}.rtab .dn{color:var(--red);font-weight:700}
+.rtab tr.sum td{background:#f6f9fc;font-weight:700}
+.rtab tr.grp td{background:#eef3f8;font-size:11px;color:#617995;font-weight:700;padding:4px 8px}
+.rspark{display:block}
+.rnote{font-size:11px;color:var(--sub);margin-top:6px}
+@media (max-width:760px){ .rins{grid-template-columns:1fr} }
+
 /* ===== v6：新患の推移 ===== */
 .tpanel{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;padding:18px 20px;margin:16px 0}
 .tph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -3495,6 +3530,199 @@ mgAlarmText = function(mg, list){
   if (!order.length) return '【' + mgLabel(mg) + '｜' + DATA.today.m + '/' + DATA.today.d + '】\n今日中の対応が必要な院はありません。ありがとうございます！';
   return order.map(function(k){ return lineText(groups[k]); }).join('\n\n');
 };
+// ===================== v40：新患の経路別分析（経路ごとの推移） =====================
+// s.acq.routes / s.acq.hist[i][7] は ACQ_ROUTES の順：hpb, google, hp, sns, webOther, jibaiOn, sign, referral, posting, catchSales, jibaiOff, offOther
+var ROUTE_DEF = [
+  {k: 'hpb', idx: [0], label: 'ホットペッパー', short: 'HPB', color: '#e8336b', web: true},
+  {k: 'google', idx: [1], label: 'Googleマップ', short: 'Google', color: '#1a73e8', web: true},
+  {k: 'hp', idx: [2], label: 'HP（自社サイト）', short: 'HP', color: '#0f9d8f', web: true},
+  {k: 'sns', idx: [3], label: 'SNS', short: 'SNS', color: '#9b51e0', web: true},
+  {k: 'sign', idx: [6], label: '看板（外観）', short: '看板', color: '#f29900'},
+  {k: 'referral', idx: [7], label: '紹介', short: '紹介', color: '#34a853'},
+  {k: 'posting', idx: [8], label: 'ポスティング', short: 'ポスティング', color: '#8d6e63'},
+  {k: 'other', idx: [4, 5, 9, 10, 11], label: 'その他（キャッチ・自賠責など）', short: 'その他', color: '#9fb2c6'}
+];
+var ROUTE_MODE = 'num', ROUTE_HIDE = {};
+function setRouteMode(m){ ROUTE_MODE = m; render(); }
+function toggleRoute(k){ ROUTE_HIDE[k] = !ROUTE_HIDE[k]; render(); }
+function routeVal(arr, d){ if (!arr) return null; var t = 0, any = false; d.idx.forEach(function(i){ var v = arr[i]; if (v !== null && v !== undefined && !isNaN(v)) { t += v; any = true; } }); return any ? t : null; }
+// 表示範囲の店を合計して、月ごとの経路別人数を作る（過去12か月＋今月の実績・着地見込み）
+function routeData(list){
+  var months = [];
+  list.forEach(function(s){
+    (s.acq && s.acq.hist ? s.acq.hist : []).forEach(function(r, i){
+      var m = months[i] = months[i] || {y: r[0], m: r[1], total: 0, n: 0, v: ROUTE_DEF.map(function(){ return 0; }), has: false};
+      if (r[2] === null || r[2] === undefined) return;
+      m.total += r[2]; m.n++;
+      if (r[7]) { m.has = true; ROUTE_DEF.forEach(function(d, j){ m.v[j] += routeVal(r[7], d) || 0; }); }
+    });
+  });
+  var c = {y: DATA.today.y, m: DATA.today.m, total: 0, ftotal: 0, n: 0, v: ROUTE_DEF.map(function(){ return 0; }), f: ROUTE_DEF.map(function(){ return 0; }), pv: ROUTE_DEF.map(function(){ return 0; }), has: false, early: false, cur: true};
+  list.forEach(function(s){
+    var q = s.acq; if (!q || q.actual === null || q.actual === undefined) return;
+    var k = q.doneDays > 0 && q.openDays > 0 ? q.openDays / q.doneDays : 1;
+    c.total += q.actual; c.ftotal += q.forecast !== null && q.forecast !== undefined ? q.forecast : q.actual; c.n++;
+    if (acqEarly(q)) c.early = true;
+    if (q.routes) { c.has = true; ROUTE_DEF.forEach(function(d, j){ var v = routeVal(q.routes, d) || 0; c.v[j] += v; c.f[j] += v * k; }); }
+  });
+  c.f = c.f.map(function(x){ return Math.round(x); });
+  var ms = months.filter(function(m){ return m; });
+  return {months: ms, cur: c, have: c.has || ms.some(function(m){ return m.has; })};
+}
+function rPct(a, b){ return b ? Math.round(a / b * 100) : 0; }
+function rDiff(a, b){
+  if (a === null || b === null || b === undefined || a === undefined) return '<span class="cc">—</span>';
+  var d = a - b, p = b ? Math.round(d / b * 100) : null;
+  return '<span class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (d > 0 ? '+' : '') + d + '</span>' + (p !== null ? '<small>' + (p > 0 ? '+' : '') + p + '%</small>' : '');
+}
+function routeSvg(rd){
+  var c = rd.cur, pct = ROUTE_MODE === 'pct';
+  var pts = rd.months.map(function(m){ return {y: m.y, m: m.m, ok: m.has && m.n > 0, v: m.v, t: m.v.reduce(function(a, b){ return a + b; }, 0)}; });
+  pts.push({y: c.y, m: c.m, ok: c.has && c.n > 0, v: c.f, t: c.f.reduce(function(a, b){ return a + b; }, 0), cur: true});
+  var val = function(p, j){ if (!p.ok) return null; return pct ? (p.t ? p.v[j] / p.t * 100 : 0) : p.v[j]; };
+  var vis = ROUTE_DEF.map(function(d){ return !ROUTE_HIDE[d.k]; });
+  var max = 1;
+  pts.forEach(function(p){ ROUTE_DEF.forEach(function(d, j){ var v = val(p, j); if (vis[j] && v !== null) max = Math.max(max, v); }); });
+  max = pct ? Math.min(100, Math.ceil(max / 10) * 10) : max * 1.08;
+  var W = 780, H = 260, L = 34, R = 100, B = 30, T = 16, n = pts.length, ih = H - B - T;
+  var bw = (W - L - R) / n, xs = function(i){ return L + bw * i + bw / 2; }, ys = function(v){ return T + ih - v / max * ih; };
+  var step = pct ? (max > 50 ? 20 : 10) : max > 400 ? 100 : max > 200 ? 50 : max > 80 ? 20 : max > 40 ? 10 : max > 16 ? 5 : 2;
+  var g = '<rect x="' + (L + bw * (n - 1)) + '" y="' + T + '" width="' + bw + '" height="' + ih + '" class="curband"/>';
+  for (var v = 0; v <= max; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" class="tg"/><text x="' + (L - 6) + '" y="' + (ys(v) + 4) + '" class="ty">' + v + (pct ? '%' : '') + '</text>';
+  var labs = [];
+  ROUTE_DEF.forEach(function(d, j){
+    if (!vis[j]) return;
+    var seg = '', fc = '', prev = null;
+    pts.forEach(function(p, i){
+      var v = val(p, j); if (v === null) { prev = null; return; }
+      var xy = xs(i).toFixed(1) + ',' + ys(v).toFixed(1);
+      if (p.cur) { if (prev) fc = 'M' + prev + 'L' + xy; }
+      else seg += (prev ? 'L' : 'M') + xy;
+      prev = xy;
+      g += '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(v).toFixed(1) + '" r="' + (p.cur ? 3.5 : 2.6) + '" fill="' + (p.cur ? '#fff' : d.color) + '" stroke="' + d.color + '" stroke-width="' + (p.cur ? 2 : 0) + '"/>';
+    });
+    if (seg) g += '<path d="' + seg + '" class="rl" stroke="' + d.color + '"/>';
+    if (fc) g += '<path d="' + fc + '" class="rl fc" stroke="' + d.color + '"/>';
+    var last = val(pts[n - 1], j);
+    if (last !== null) labs.push({y: ys(last), t: d.short + ' ' + (pct ? Math.round(last) + '%' : Math.round(last)), c: d.color});
+  });
+  labs.sort(function(a, b){ return a.y - b.y; });
+  for (var i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 11) labs[i].y = labs[i - 1].y + 11;
+  var bottom = T + ih + 4;
+  if (labs.length && labs[labs.length - 1].y > bottom) { labs[labs.length - 1].y = bottom; for (var i2 = labs.length - 2; i2 >= 0; i2--) if (labs[i2 + 1].y - labs[i2].y < 11) labs[i2].y = labs[i2 + 1].y - 11; }
+  labs.forEach(function(l){ g += '<text x="' + (xs(n - 1) + bw / 2 + 4) + '" y="' + (l.y + 3.5) + '" class="rlab" fill="' + l.c + '">' + esc(l.t) + '</text>'; });
+  pts.forEach(function(p, i){
+    g += '<text x="' + xs(i) + '" y="' + (H - 12) + '" class="tx' + (p.cur ? ' cur' : '') + '">' + p.m + '月' + (p.cur ? '*' : '') + '</text>';
+    if (p.m === 1 || i === 0) g += '<text x="' + xs(i) + '" y="' + (H - 1) + '" class="tyr">' + p.y + '</text>';
+  });
+  return '<div class="tscroll"><svg class="rtrend" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' + g + '</svg></div>';
+}
+function routeLegend(){
+  return '<div class="rleg">' + ROUTE_DEF.map(function(d){ return '<button class="' + (ROUTE_HIDE[d.k] ? 'off' : '') + '" onclick="toggleRoute(\'' + d.k + '\')"><i style="background:' + d.color + '"></i>' + esc(d.short) + '</button>'; }).join('') +
+    '<span class="rlnote">押すと線を消す／戻す。*今月は着地見込み（点線）</span></div>';
+}
+function rSpark(vals, color){
+  var ok = vals.filter(function(v){ return v !== null; }); if (ok.length < 2) return '';
+  var mx = Math.max.apply(null, ok.concat([1])), W = 84, H = 22, n = vals.length, d = '', prev = false;
+  vals.forEach(function(v, i){ if (v === null) { prev = false; return; } var x = (i / (n - 1) * (W - 4) + 2).toFixed(1), y = (H - 2 - v / mx * (H - 4)).toFixed(1); d += (prev ? 'L' : 'M') + x + ',' + y; prev = true; });
+  return '<svg class="rspark" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.6"/></svg>';
+}
+function routeTable(rd){
+  var c = rd.cur, ms = rd.months, last = ms.length ? ms[ms.length - 1] : null;
+  var yoy = ms.length && ms[0].m === c.m ? ms[0] : null;
+  var past = ms.filter(function(m){ return m.has; });
+  var ft = c.f.reduce(function(a, b){ return a + b; }, 0);
+  var row = function(d, j){
+    var avg = past.length ? Math.round(past.reduce(function(t, m){ return t + m.v[j]; }, 0) / past.length) : null;
+    var sp = ms.map(function(m){ return m.has ? m.v[j] : null; }).concat([c.has ? c.f[j] : null]);
+    return '<tr><td class="rn"><i style="background:' + d.color + '"></i>' + esc(d.label) + '</td>' +
+      '<td class="cc"><b>' + (c.has ? c.v[j] : '—') + '</b></td>' +
+      '<td class="cc">' + (c.has ? c.f[j] : '—') + (c.has ? '<small>' + rPct(c.f[j], ft) + '%</small>' : '') + '</td>' +
+      '<td class="cc">' + (last && last.has ? last.v[j] : '—') + '</td>' +
+      '<td class="cc">' + (c.early ? '<span class="cc">—</span>' : rDiff(c.has ? c.f[j] : null, last && last.has ? last.v[j] : null)) + '</td>' +
+      '<td class="cc">' + (yoy && yoy.has ? yoy.v[j] : '—') + '</td>' +
+      '<td class="cc">' + (c.early ? '<span class="cc">—</span>' : rDiff(c.has ? c.f[j] : null, yoy && yoy.has ? yoy.v[j] : null)) + '</td>' +
+      '<td class="cc">' + (avg === null ? '—' : avg) + '</td>' +
+      '<td>' + rSpark(sp, d.color) + '</td></tr>';
+  };
+  var web = '', off = '';
+  ROUTE_DEF.forEach(function(d, j){ if (d.web) web += row(d, j); else off += row(d, j); });
+  var sumRow = function(lab, js){
+    var s = function(arr){ return js.reduce(function(t, j){ return t + arr[j]; }, 0); };
+    return '<tr class="sum"><td>' + lab + '</td><td class="cc">' + (c.has ? s(c.v) : '—') + '</td><td class="cc">' + (c.has ? s(c.f) : '—') + (c.has ? '<small>' + rPct(s(c.f), ft) + '%</small>' : '') + '</td><td class="cc">' + (last && last.has ? s(last.v) : '—') + '</td><td class="cc">' + (c.early ? '<span class="cc">—</span>' : rDiff(c.has ? s(c.f) : null, last && last.has ? s(last.v) : null)) + '</td><td class="cc">' + (yoy && yoy.has ? s(yoy.v) : '—') + '</td><td class="cc">' + (c.early ? '<span class="cc">—</span>' : rDiff(c.has ? s(c.f) : null, yoy && yoy.has ? s(yoy.v) : null)) + '</td><td class="cc"></td><td></td></tr>';
+  };
+  var wj = [], oj = []; ROUTE_DEF.forEach(function(d, j){ (d.web ? wj : oj).push(j); });
+  return '<div class="tw2 rtab"><table class="t2"><thead><tr class="sub"><th>経路</th><th>今月の実績</th><th>着地見込み' + (c.early ? '（参考）' : '') + '<small>割合</small></th><th>先月</th><th>先月比</th><th>前年同月</th><th>前年比</th><th>12か月平均</th><th>推移</th></tr></thead><tbody>' +
+    '<tr class="grp"><td colspan="9">WEB</td></tr>' + web + sumRow('WEB計', wj) +
+    '<tr class="grp"><td colspan="9">WEB以外</td></tr>' + off + sumRow('WEB以外計', oj) +
+    '</tbody></table></div>';
+}
+function routeMonthTable(rd){
+  var c = rd.cur, rows = rd.months.concat([c]);
+  return '<details class="okl ttab"><summary>月ごと×経路の数字を表で見る</summary><div class="tw2"><table class="t2"><thead><tr class="sub"><th>月</th>' + ROUTE_DEF.map(function(d){ return '<th>' + esc(d.short) + '</th>'; }).join('') + '<th>WEBの割合</th></tr></thead><tbody>' +
+    rows.slice().reverse().map(function(r){
+      var vals = r.cur ? r.v : r.v, ok = r.has && r.n > 0, tot = vals.reduce(function(a, b){ return a + b; }, 0);
+      var web = ROUTE_DEF.reduce(function(t, d, j){ return t + (d.web ? vals[j] : 0); }, 0);
+      return '<tr><td>' + r.y + '年' + r.m + '月' + (r.cur ? '（今月・実績）' : '') + '</td>' + ROUTE_DEF.map(function(d, j){ return '<td class="cc">' + (ok ? vals[j] : '—') + '</td>'; }).join('') + '<td class="cc">' + (ok && tot ? rPct(web, tot) + '%' : '—') + '</td></tr>';
+    }).join('') + '</tbody></table></div></details>';
+}
+function routeInsights(rd){
+  var c = rd.cur, past = rd.months.filter(function(m){ return m.has; }).slice(-3);
+  if (!c.has || !past.length) return '';
+  var up = [], dn = [];
+  ROUTE_DEF.forEach(function(d, j){
+    var avg = past.reduce(function(t, m){ return t + m.v[j]; }, 0) / past.length, f = c.f[j], diff = f - avg;
+    if (Math.abs(diff) < 3 || !avg && !f) return;
+    var p = avg ? Math.round(diff / avg * 100) : null;
+    var t = esc(d.short) + ' ' + Math.round(avg) + '→' + f + '人' + (p !== null ? '（' + (p > 0 ? '+' : '') + p + '%）' : '');
+    if (p === null || p >= 15) up.push({t: t, d: diff}); else if (p <= -15) dn.push({t: t, d: diff});
+  });
+  up.sort(function(a, b){ return b.d - a.d; }); dn.sort(function(a, b){ return a.d - b.d; });
+  var ft = c.f.reduce(function(a, b){ return a + b; }, 0), webF = ROUTE_DEF.reduce(function(t, d, j){ return t + (d.web ? c.f[j] : 0); }, 0);
+  var pt = past.reduce(function(t, m){ return t + m.v.reduce(function(a, b){ return a + b; }, 0); }, 0), pw = past.reduce(function(t, m){ return t + ROUTE_DEF.reduce(function(x, d, j){ return x + (d.web ? m.v[j] : 0); }, 0); }, 0);
+  var top = ROUTE_DEF.map(function(d, j){ return {d: d, v: c.f[j]}; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 3);
+  var li = function(a, cls){ return a.length ? '<ul>' + a.slice(0, 4).map(function(x){ return '<li class="' + cls + '">' + x.t + '</li>'; }).join('') + '</ul>' : '<div>大きな変化はありません</div>'; };
+  return '<div class="rins">' +
+    '<div><b>伸びている経路（今月の着地見込み vs 直近3か月の平均）</b>' + li(up, 'up') + '</div>' +
+    '<div><b>減っている経路（同じくらべ方）</b>' + li(dn, 'dn') + '</div>' +
+    '<div><b>今月の中心の経路</b>' + top.map(function(x){ return esc(x.d.short) + ' ' + rPct(x.v, ft) + '%'; }).join('・') +
+      '<div style="margin-top:6px">WEBの割合 <strong>' + rPct(webF, ft) + '%</strong>' + (pt ? '（直近3か月 ' + rPct(pw, pt) + '%）' : '') + '</div></div>' +
+    '</div>' + (c.early ? '<div class="rnote">月初（実働5日未満）は着地見込みがぶれやすいので、くらべた結果は参考にしてください。</div>' : '');
+}
+function routePanel(list, title){
+  var rd = routeData(list);
+  if (!rd.have) return '';
+  return '<div class="tpanel rpanel"><div class="tph"><div><div class="eyebrow2">NEW PATIENT BY CHANNEL // 12 MONTHS</div><h3>' + esc(title) + '</h3></div>' +
+    '<div class="rtools"><button class="' + (ROUTE_MODE === 'num' ? 'on' : '') + '" onclick="setRouteMode(\'num\')">人数</button><button class="' + (ROUTE_MODE === 'pct' ? 'on' : '') + '" onclick="setRouteMode(\'pct\')">割合</button></div></div>' +
+    routeInsights(rd) + routeSvg(rd) + routeLegend() + routeTable(rd) + routeMonthTable(rd) +
+    '<div class="rnote">MA進捗管理シート（月別タブ）の経路の行から集計。着地見込み＝今月の実績 ÷ 実働日数 × 稼働日数（お店ごとに計算して合計）。</div></div>';
+}
+// 新規集客ページ：新患の推移パネルのすぐ下に、経路別の分析
+var _viewAcqV40 = viewAcq;
+viewAcq = function(){
+  var h = _viewAcqV40(), p = routePanel(levelStores(), esc(levelName()) + 'の経路別の新患');
+  if (!p) return h;
+  var i = h.indexOf('<div class="note">'), k = h.indexOf('<div class="agrid">');
+  if (i < 0 || (k >= 0 && k < i)) i = k;
+  return i < 0 ? h + p : h.slice(0, i) + p + h.slice(i);
+};
+// お店の「数字」タブ：そのお店の経路別
+var _viewStoreV40 = viewStore;
+viewStore = function(){
+  var h = _viewStoreV40();
+  if (STORE_TAB !== 'goal') return h;
+  var s = scope().filter(function(x){ return x.name === CUR_STORE; })[0];
+  if (!s) return h;
+  var p = routePanel([s], s.name + 'の経路別の新患');
+  if (!p) return h;
+  var j = h.indexOf('<div class="tpanel"');
+  if (j < 0) return h.replace('<div class="stbody">', '<div class="stbody">' + p);
+  // 推移パネルの直後に入れる（パネルの終わりを数えて探す）
+  var depth = 0, re = /<div\b|<\/div>/g, m; re.lastIndex = j;
+  while ((m = re.exec(h))) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) { var e = m.index + 6; return h.slice(0, e) + p + h.slice(e); } }
+  return h;
+};
+
 prepare();
 render();
 </script>

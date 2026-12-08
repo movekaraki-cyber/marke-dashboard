@@ -1032,6 +1032,15 @@ details.rfold .rpanel>.tph{display:none}
 .rcn{margin-top:0}
 @media (max-width:600px){ .rch{flex-wrap:wrap;gap:4px} .rch em{order:2} }
 .rcm span{display:block;white-space:nowrap}
+.uxleg{font-size:12px;color:#617995;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ul.aul{margin:4px 0 0;padding-left:18px}
+ul.aul li{margin:3px 0;line-height:1.5;list-style:disc}
+ul.aul .awhy{display:block;font-size:11px;color:#8a6d1e;font-weight:700}
+#helpModal .box{position:relative}
+.uxclose{position:sticky;top:0;float:right;z-index:3;border:0;background:#142b50;color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:7px 14px;cursor:pointer;margin:-4px -4px 6px 8px}
+@media (max-width:600px){
+  .tw2 table.t2 tbody td:first-child,.tw2 table.t2 thead tr:first-child th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 0 #eef3f8}
+}
 
 /* ===== v6：新患の推移 ===== */
 .tpanel{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;padding:18px 20px;margin:16px 0}
@@ -3936,6 +3945,59 @@ rCards = function(rd){
     .replace(/<div class="rcn"><b>/g, '<div class="rcap">月末の見込み</div><div class="rcn"><b>')
     .replace(/（([+\-]?\d+)）<\/span><\/div>/g, '先月比 $1</span></div>')
     .replace(/↑ 伸びている/g, '↑ 増えている');
+};
+// ===== 6回目以降の改善 =====
+// 「○○が少ない → こうする／…」の長い文は、画面のどこに出ても箇条書きにする（コピー文はそのまま）
+function uxSplitTips(root){
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), hit = [];
+  while (w.nextNode()) { var t = w.currentNode.nodeValue; if (t.indexOf(' → ') >= 0 && t.indexOf('／') >= 0 && !w.currentNode.parentNode.closest('pre,textarea,.linebox,.aul,button,script')) hit.push(w.currentNode); }
+  hit.forEach(function(n){
+    var ul = document.createElement('ul'); ul.className = 'aul';
+    n.nodeValue.split('／').forEach(function(x){ var li = document.createElement('li'), p = x.split(' → '); if (p[1]) { var s = document.createElement('span'); s.className = 'awhy'; s.textContent = p[0]; li.appendChild(s); li.appendChild(document.createTextNode(p[1])); } else li.textContent = p[0]; ul.appendChild(li); });
+    n.parentNode.replaceChild(ul, n);
+  });
+}
+var _renderV42c = render;
+render = function(){
+  var r = _renderV42c.apply(this, arguments);
+  try { var m = document.getElementById('main'); if (m) uxSplitTips(m); } catch (e) {}
+  return r;
+};
+var _uxJaV42c = uxJa;
+uxJa = function(h){
+  return _uxJaV42c(h)
+    .replace('円の％＝今月の施策の完了率', '左の円の％は、今月やることがどれだけできているか')
+    .replace('送る相手ごとに文章を用意しています。コピーしてLINEやSlackに貼るだけです。', '送る相手ごとに文章を用意しています。「文章をコピー」を押して、LINEやSlackに貼るだけです。<div class="uxleg">お店の右の丸：<span class="chdot r"><i></i>赤</span>今日中に直すところあり　<span class="chdot o"><i></i>オレンジ</span>今月中に直すところあり　<span class="chdot"><i></i>緑</span>問題なし</div>');
+};
+var _viewAlarmV42 = typeof viewAlarm === 'function' ? viewAlarm : null;
+if (_viewAlarmV42) viewAlarm = function(){ return uxJa(_viewAlarmV42.apply(this, arguments)); };
+// 横にスクロールする表にも「横にずらせます」の案内（いちばん左の列は固定）
+var _renderV42d = render;
+render = function(){
+  var r = _renderV42d.apply(this, arguments);
+  setTimeout(function(){ [].forEach.call(document.querySelectorAll('#main .tw2'), function(el){ if (el.scrollWidth > el.clientWidth + 8 && !(el.previousElementSibling && el.previousElementSibling.classList && el.previousElementSibling.classList.contains('uxhint'))) el.insertAdjacentHTML('beforebegin', '<div class="uxhint">表は横に指でずらすと、右側の列も見られます →</div>'); }); }, 0);
+  return r;
+};
+// 使い方：上に「閉じる」、トップの説明を今の画面に合わせる
+(function(){
+  try {
+    var box = document.querySelector('#helpModal .box');
+    if (box && !box.querySelector('.uxclose')) box.insertAdjacentHTML('afterbegin', '<button class="uxclose" onclick="closeHelp()" aria-label="閉じる">× 閉じる</button>');
+    var m = document.getElementById('helpModal');
+    if (m && !m.__uxbg) { m.__uxbg = 1; m.addEventListener('click', function(e){ if (e.target === m) closeHelp(); }); }
+  } catch (e) {}
+})();
+var _openHelpV42 = openHelp;
+openHelp = function(){
+  _openHelpV42.apply(this, arguments);
+  try {
+    var box = document.querySelector('#helpModal .box');
+    if (box) {
+      box.innerHTML = box.innerHTML.replace('トップは<b>チェックできることの一覧</b>です。1行＝1つのチェック。右の赤い数字が「できていないお店の数」です。', 'トップは<b>ダッシュボード</b>です。まず<b>「アラームを送る」</b>で、今日中に連絡するお店と送る文章を確認します。下の「毎日のチェック項目」の赤い数字は「できていないお店の数」です。');
+      if (!box.querySelector('.uxclose')) box.insertAdjacentHTML('afterbegin', '<button class="uxclose" onclick="closeHelp()" aria-label="閉じる">× 閉じる</button>');
+      if (box.innerHTML.indexOf('uxacqhelp') < 0) { var last = box.querySelector('.primary'); var add = '<div class="hlay uxacqhelp"><b>新規集客の見方</b><ul><li><b>着地見込み</b>：今のペースのまま月末までいったときの人数。</li><li><b>どこから来たか（経路別）</b>：HPB・Google・HP・紹介などの経路ごとに、月末の見込みと先月との差。<b>↑増えている／↓減っている</b>は直近3か月の平均とくらべて15%以上の変化です。</li></ul></div>'; if (last) last.insertAdjacentHTML('beforebegin', add); else box.insertAdjacentHTML('beforeend', add); }
+    }
+  } catch (e) {}
 };
 
 prepare();

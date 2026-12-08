@@ -995,6 +995,44 @@ svg.rmini{width:100%;height:56px;display:block}
 @media (max-width:900px){ .rcards{grid-template-columns:repeat(2,1fr)} .rsum{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:480px){ .rcards{grid-template-columns:1fr} }
 
+/* ===== v42：初心者目線の見やすさ改善 ===== */
+details.rfold{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;margin:16px 0}
+details.rfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px}
+details.rfold>summary::-webkit-details-marker{display:none}
+details.rfold .rfh{font-size:16px;font-weight:700;color:#203452}
+details.rfold .rfs{font-size:13px;color:#617995}
+details.rfold .rfo{margin-left:auto;font-size:12px;font-weight:700;color:#fff;background:#142b50;border-radius:999px;padding:5px 14px}
+details.rfold[open] .rfo{background:#e8eef5;color:#35506f}
+details.rfold[open] .rfo::before{content:'閉じる';}
+details.rfold[open] .rfo{font-size:0}
+details.rfold[open] .rfo::before{font-size:12px}
+details.rfold>.tpanel{border:0;margin:0;padding-top:0}
+@media (max-width:600px){
+  .rcards{grid-template-columns:1fr 1fr!important;gap:8px}
+  .rcard{padding:8px 10px 6px}
+  .rcn b{font-size:22px}
+  .rcn .rcs{display:none}
+  .rch{font-size:12px}
+  .rch em{font-size:10px;padding:1px 6px}
+  .rcm{font-size:10px}
+  svg.rmini{height:36px}
+  .rcf{display:none}
+  .rsum b{font-size:20px}
+  .rsum small{white-space:normal}
+}
+.aact ul.aul{margin:4px 0 0;padding-left:18px}
+.aact ul.aul li{margin:4px 0;line-height:1.5}
+.aact .awhy{display:block;font-size:11px;color:#8a6d1e;font-weight:700}
+@media (max-width:600px){ .tscroll svg.trend{min-width:620px!important} }
+.uxhint{font-size:11px;color:#617995;margin:6px 0 -2px}
+.uxsec{font-size:18px;font-weight:700;color:#203452;margin:26px 0 4px}
+details.rfold .rpanel>.tph{display:none}
+.rch em{white-space:nowrap}
+.rcap{font-size:10px;color:#9fb2c6;margin-top:4px;font-weight:700}
+.rcn{margin-top:0}
+@media (max-width:600px){ .rch{flex-wrap:wrap;gap:4px} .rch em{order:2} }
+.rcm span{display:block;white-space:nowrap}
+
 /* ===== v6：新患の推移 ===== */
 .tpanel{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;padding:18px 20px;margin:16px 0}
 .tph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -3817,6 +3855,87 @@ routePanel = function(list, title){
     '<details class="okl ttab"><summary>全経路を重ねたグラフを見る</summary><div class="rtools" style="margin:8px 0"><button class="' + (ROUTE_MODE === 'num' ? 'on' : '') + '" onclick="setRouteMode(\'num\')">人数</button><button class="' + (ROUTE_MODE === 'pct' ? 'on' : '') + '" onclick="setRouteMode(\'pct\')">割合</button></div>' + routeSvg(rd) + routeLegend() + '</details>' +
     routeMonthTable(rd) +
     '<div class="rnote">数字の元：MA進捗管理シート（月別タブ）。着地見込み＝今月の実績 ÷ 実働日数 × 稼働日数（お店ごとに計算して合計）。点線は今月の着地見込み。</div></div>';
+};
+
+// ===================== v42：初心者目線の見やすさ改善 =====================
+// 英語の小見出しを日本語に／むずかしい言葉に説明を足す
+function uxJa(h){
+  return String(h)
+    .replace(/<div class="eyebrow2">[A-Z]+ (\d{4})<\/div>/, function(m, y){ return '<div class="eyebrow2">' + y + '年' + DATA.today.m + '月</div>'; })
+    .replace('<div class="eyebrow2">MANAGER VIEW</div>', '<div class="eyebrow2">見ている範囲</div>')
+    .replace(/<div class="eyebrow2 lt">MARKETING <span>\/\/ MISSION CONTROL<\/span><\/div>/, '<div class="eyebrow2 lt">今月のまとめ</div>')
+    .replace('<span class="eyebrow2">PRIORITY</span>', '').replace('<span class="eyebrow2">ANALYTICS</span>', '').replace('<span class="eyebrow2">DAILY CHECKS</span>', '')
+    .replace(/<div class="eyebrow2">NEW PATIENT TREND \/\/ 12 MONTHS<\/div>/g, '<div class="eyebrow2">新患数（12か月）</div>')
+    .replace(/<div class="eyebrow2">NEW PATIENT BY CHANNEL<\/div>/g, '<div class="eyebrow2">どこから来たか（経路別）</div>')
+    .replace('着地見込み＝今の実績 ÷ 実働日数 × 稼働日数。', '<b>着地見込み</b>＝今のペースのまま月末までいったときの人数です。');
+}
+var _viewMenuV42 = viewMenu; viewMenu = function(){ return uxJa(_viewMenuV42()); };
+var _viewAcqV42 = viewAcq; viewAcq = function(){ return uxJa(_viewAcqV42()); };
+var _viewStoreV42 = viewStore; viewStore = function(){ return uxJa(_viewStoreV42()); };
+
+// 経路別：0人ばかりの経路はカードにしない（表で見られる）／お店の画面ではたたんで出す
+var _rCardsV42 = rCards;
+rCards = function(rd){
+  var h = _rCardsV42(rd), c = rd.cur, ms = rd.months;
+  // 今月も過去12か月もずっと0の経路のカードを外す
+  var zero = ROUTE_DEF.filter(function(d, j){ return (!c.has || !c.f[j]) && !ms.some(function(m){ return m.has && m.v[j]; }); }).map(function(d){ return d.short; });
+  if (!zero.length) return h;
+  var tmp = document.createElement('div'); tmp.innerHTML = h;
+  [].forEach.call(tmp.querySelectorAll('.rcard'), function(el){ var nm = (el.querySelector('.rch span') || {}).textContent; if (zero.indexOf(String(nm).trim()) >= 0) el.remove(); });
+  return tmp.innerHTML + '<div class="rnote">' + esc(zero.join('・')) + 'は、この1年ずっと0人なのでカードを省いています。</div>';
+};
+var _routePanelV42 = routePanel;
+routePanel = function(list, title){
+  var h = _routePanelV42(list, title);
+  if (!h) return h;
+  h = h.replace('<small>今月の着地見込み', '<small title="今のペースのまま月末までいったときの人数">今月の着地見込み');
+  if (list.length !== 1) return h;
+  var rd = routeData(list), c = rd.cur, top = null;
+  if (c.has) ROUTE_DEF.forEach(function(d, j){ if (!top || c.f[j] > top.v) top = {d: d, v: c.f[j]}; });
+  return '<details class="rfold"><summary><span class="rfh">どこから来たか（経路別）</span><span class="rfs">' + (top && top.v ? 'いちばん多いのは <b style="color:' + top.d.color + '">' + esc(top.d.short) + '</b>（今月の見込み ' + top.v + '人）' : '今月はまだデータがありません') + '</span><span class="rfo">開く</span></summary>' + h + '</details>';
+};
+// 「やること」の長い1行を、箇条書きに（理由は小さく上に）
+var _uxJaV42 = uxJa;
+uxJa = function(h){
+  return _uxJaV42(h).replace(/<div class="aact"><b>やること<\/b>([^<]*)/g, function(m, t){
+    return '<div class="aact"><b>やること</b><ul class="aul">' + t.split('／').map(function(x){ var p = x.split(' → '); return '<li>' + (p[1] ? '<span class="awhy">' + p[0] + '</span>' + p[1] : p[0]) + '</li>'; }).join('') + '</ul>';
+  });
+};
+// お店の「数字」タブ：先に「今月の目標」、推移と経路別はその下に
+function uxCut(h, start){
+  var depth = 0, re = /<div\b|<\/div>|<details\b|<\/details>/g, m; re.lastIndex = start;
+  while ((m = re.exec(h))) { depth += m[0].charAt(1) === '/' ? -1 : 1; if (depth === 0) return m.index + m[0].length; }
+  return -1;
+}
+var _viewStoreV42b = viewStore;
+viewStore = function(){
+  var h = _viewStoreV42b();
+  if (STORE_TAB !== 'goal') return h;
+  h = h.replace(/(<small>)[^<]*・目標は「新規目標（今月）」(<\/small>)/, '$1今月の新規の人数と目標$2');
+  var moved = '';
+  ['<div class="tpanel"', '<details class="rfold"', '<div class="tpanel rpanel"'].forEach(function(tag){
+    var i = h.indexOf(tag); if (i < 0) return;
+    var e = uxCut(h, i); if (e < 0) return;
+    moved += h.slice(i, e); h = h.slice(0, i) + h.slice(e);
+  });
+  if (!moved) return h;
+  var k = h.indexOf('<details class="okl allx">');
+  return k >= 0 ? h.slice(0, k) + '<div class="uxsec">推移とくわしい分析</div>' + moved + h.slice(k) : h + moved;
+};
+// 横にずらすグラフは、いちばん新しい月が見えるように右端から表示
+var _renderV42 = render;
+render = function(){
+  var r = _renderV42.apply(this, arguments);
+  setTimeout(function(){ [].forEach.call(document.querySelectorAll('.tscroll'), function(el){ if (el.scrollWidth > el.clientWidth + 4) { el.scrollLeft = el.scrollWidth; if (!el.previousElementSibling || !el.previousElementSibling.classList || !el.previousElementSibling.classList.contains('uxhint')) el.insertAdjacentHTML('beforebegin', '<div class="uxhint">← 左に指でずらすと前の月が見られます</div>'); } }); }, 0);
+  return r;
+};
+// カードの言葉をわかりやすく：大きい数字＝月末の見込み、（-153）→ 先月比 -153
+var _rCardsV42b = rCards;
+rCards = function(rd){
+  return _rCardsV42b(rd)
+    .replace(/<div class="rcn"><b>/g, '<div class="rcap">月末の見込み</div><div class="rcn"><b>')
+    .replace(/（([+\-]?\d+)）<\/span><\/div>/g, '先月比 $1</span></div>')
+    .replace(/↑ 伸びている/g, '↑ 増えている');
 };
 
 prepare();

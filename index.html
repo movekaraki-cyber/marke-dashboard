@@ -4096,6 +4096,28 @@ render = function(){
   } catch (e) {}
   return r;
 };
+// 院の画面：「拡張機能」が出てくる文は、どこに出ても院長さん向けの言い方に置きかえる
+function uxNoExt(root){
+  if (!STORE_MODE || !root) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) if (n.nodeValue.indexOf('拡張機能') >= 0) list.push(n);
+  list.forEach(function(n){
+    var v = n.nodeValue.replace(/（Google投稿は拡張機能の確認で反映）/g, '（Googleの投稿は、本部の毎朝の読み取りで反映されます）');
+    if (v.indexOf('拡張機能') >= 0) v = v.split(/(?<=。)/).map(function(x){ return x.indexOf('拡張機能') >= 0 ? (x.indexOf('Google') >= 0 ? 'Googleの数字は本部が毎朝自動で読み取ります。' : '本部で自動で読み取ります。') : x; }).join('').replace(/(本部が毎朝自動で読み取ります。|本部で自動で読み取ります。)(\1)+/g, '$1');
+    n.nodeValue = v;
+  });
+}
+var _renderV42h = render;
+render = function(){
+  var r = _renderV42h.apply(this, arguments);
+  try { uxNoExt(document.getElementById('main')); } catch (e) {}
+  return r;
+};
+var _openHelpV42b = openHelp;
+openHelp = function(){
+  _openHelpV42b.apply(this, arguments);
+  try { uxNoExt(document.querySelector('#helpModal .box')); } catch (e) {}
+};
 
 prepare();
 render();

@@ -1052,6 +1052,68 @@ ul.aul .awhy{display:block;font-size:11px;color:#8a6d1e;font-weight:700}
 .uxqs{left:auto!important;right:0;width:260px;max-width:calc(100vw - 24px)}
 @media (max-width:600px){ .stabs{flex-wrap:wrap;overflow:visible;row-gap:4px} .stabs button{padding:6px 11px;font-size:13px} }
 
+/* ===== v43：ロゴと状況マップ ===== */
+.uxlogo{width:28px;height:28px;flex:none;display:inline-block;vertical-align:middle;margin-right:8px;filter:drop-shadow(0 2px 4px rgba(20,43,80,.18))}
+.brand h1{display:flex;align-items:center}
+#side .sbrand{display:flex;align-items:center;gap:2px}
+#side .sbrand .uxlogo{width:36px;height:36px;margin-right:10px;filter:none;box-shadow:0 0 0 1px rgba(129,216,208,.35);border-radius:10px}
+#side .sbrand span{display:flex;flex-direction:column;line-height:1.2}
+#side .sbrand span b{font-size:18px;letter-spacing:.04em;color:#fff}
+#side .sbrand span small{font-size:10px;color:#81d8d0;letter-spacing:.02em;margin-top:3px}
+.uvis{margin:22px 0 8px}
+.uvh{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.uvh h2{font-size:20px;margin:2px 0 0;color:#203452}
+.uvg{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.uvside{display:grid;gap:14px;align-content:start}
+.uvc{background:#fff;border:1px solid #e3ebf3;border-radius:14px;padding:14px 16px;min-width:0}
+.uvt{font-size:14px;font-weight:700;color:#203452;margin-bottom:6px}
+.uvt small{display:block;font-size:11px;font-weight:500;color:#617995;margin-top:2px}
+svg.umap{width:100%;height:auto;display:block}
+.umap .mg{stroke:#eef3f8}.umap .my,.umap .mx{font-size:10px;fill:#9fb2c6}.umap .my{text-anchor:end}.umap .mx{text-anchor:middle}
+.umap .mref{stroke:#9fb2c6;stroke-dasharray:4 4;stroke-width:1}
+.umap .mreft{font-size:10px;fill:#617995;text-anchor:end;font-weight:700}.umap .mreft.s{text-anchor:start}
+.umap .mq{font-size:12px;font-weight:700;fill:#9fb2c6}.umap .mq.good{fill:#2b8a56}.umap .mq.bad{fill:#c9363b}
+.umap .mxl{font-size:11px;fill:#617995;text-anchor:middle}
+.umap .mdot{cursor:pointer}.umap .mdot:hover circle+circle{stroke:#142b50;stroke-width:2.5}
+.umap .mover{font-size:9px;fill:#617995;text-anchor:middle}
+.mleg{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#35506f;margin-top:4px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 2px #fff,0 0 0 3px #e3ebf3}
+.mleg .mhint{color:#9fb2c6;margin-left:auto}
+.mqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mqb{border-radius:10px;padding:9px 11px;background:#f6f9fc;min-width:0}
+.mqb.good{background:#eefaf3}.mqb.bad{background:#fdf1f1}
+.mqh{display:flex;justify-content:space-between;align-items:baseline}
+.mqh b{font-size:13px;color:#203452}.mqb.good .mqh b{color:#2b8a56}.mqb.bad .mqh b{color:#c9363b}
+.mqh em{font-style:normal;font-size:16px;font-weight:700;color:#203452}
+.mqb small{display:block;font-size:10px;color:#617995;margin:1px 0 6px}
+.mqn{display:flex;flex-wrap:wrap;gap:4px}
+.mqn button{border:1px solid #dbe6ef;background:#fff;border-radius:999px;padding:3px 9px 3px 7px;font-size:11px;color:#203452;cursor:pointer}
+.mqn button i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.mqn .none{font-size:11px;color:#9fb2c6}
+.mnot{font-size:11px;color:#617995;margin-top:8px}
+.udon{display:flex;align-items:center;gap:14px}
+.udsvg{width:128px;height:128px;flex:none}
+.udn{font-size:30px;font-weight:700;fill:#203452;text-anchor:middle}.udl{font-size:12px;fill:#617995;text-anchor:middle}
+.udleg{display:grid;gap:6px;flex:1;min-width:0}
+.udleg button{display:grid;grid-template-columns:22px 1fr auto 34px;white-space:nowrap;align-items:center;gap:6px;border:0;background:#f6f9fc;border-radius:8px;padding:6px 8px;cursor:pointer;text-align:left;font-size:12px;color:#203452}
+.udleg button[disabled]{cursor:default}
+.udleg i{width:20px;height:20px;border-radius:50%;color:#fff;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.udleg b{font-size:16px}.udleg b small{font-size:10px;color:#617995;font-weight:500;margin-left:1px}
+.udleg em{font-style:normal;font-size:11px;color:#617995;text-align:right}
+.ubars{display:grid;gap:4px}
+.ubar{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto;align-items:center;gap:8px;border:0;background:none;padding:5px 2px;cursor:pointer;text-align:left;border-radius:6px}
+.ubar:hover{background:#f6f9fc}
+.ubl{font-size:12px;color:#203452;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ubt{height:10px;background:#eef3f8;border-radius:5px;overflow:hidden}
+.ubf{display:block;height:100%;background:#e5484d;border-radius:5px}
+.ubn{font-size:11px;color:#617995;white-space:nowrap}.ubn b{font-size:14px;color:#203452;margin-right:1px}.ubn small{font-size:10px}
+.uokall{font-size:13px;color:#2b8a56;font-weight:700;padding:10px 0}
+.uxtip{position:fixed;z-index:100;display:none;background:#142b50;color:#fff;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.55;max-width:230px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.uxtip b{display:block;font-size:14px}.uxtip span{display:block;font-size:10px;color:#9fb8cf;margin-bottom:3px}.uxtip i{font-style:normal;font-weight:700}
+@media (max-width:900px){ .uvg{grid-template-columns:1fr} }
+@media (max-width:420px){ .udon{flex-direction:column;align-items:stretch} .udsvg{margin:0 auto} }
+@media (max-width:600px){ .umap .mq{font-size:11px} .umap .mxl{font-size:10px}  .mqs{grid-template-columns:1fr} .udsvg{width:104px;height:104px} .uvh h2{font-size:17px} .mleg .mhint{margin-left:0;width:100%} }
+
 /* ===== v6：新患の推移 ===== */
 .tpanel{background:#fff;border:1px solid var(--ma-line,#dbe6ef);border-radius:10px;padding:18px 20px;margin:16px 0}
 .tph{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
@@ -4117,6 +4179,104 @@ var _openHelpV42b = openHelp;
 openHelp = function(){
   _openHelpV42b.apply(this, arguments);
   try { uxNoExt(document.querySelector('#helpModal .box')); } catch (e) {}
+};
+
+// ===================== v43：ロゴと、ダッシュボードの図（全店の状況マップ） =====================
+// ロゴ：紺の角丸に「上がるグラフ＋チェック」。見ただけで「進捗をチェックする道具」とわかる形
+var UX_LOGO = '<svg class="uxlogo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#142b50"/><rect x="8" y="22" width="5" height="10" rx="1.5" fill="#81d8d0" opacity=".55"/><rect x="16" y="17" width="5" height="15" rx="1.5" fill="#81d8d0" opacity=".75"/><rect x="24" y="11" width="5" height="21" rx="1.5" fill="#81d8d0"/><path d="M8.5 15.5l4 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31.5" cy="8.5" r="3.2" fill="#ffcc4d"/></svg>';
+(function(){ try { var l = document.querySelector('.brand h1 .logo'); if (l) l.outerHTML = UX_LOGO; } catch (e) {} })();
+var _renderSideV43 = renderSide;
+renderSide = function(){
+  _renderSideV43.apply(this, arguments);
+  var b = document.querySelector('#side .sbrand');
+  if (b && !b.querySelector('.uxlogo')) b.innerHTML = UX_LOGO + '<span><b>マーケ進捗</b><small>MOVEACTION・全店の集客チェック</small></span>';
+};
+
+// ---------- 全店の状況マップ（散布図） ----------
+// よこ：今月やることの完了率／たて：新規の着地見込みが目標の何%か
+function uxSev(s){ return s.alerts.some(function(a){ return a.sev === 'r'; }) ? 'r' : s.alerts.some(function(a){ return a.sev === 'o'; }) ? 'o' : 'g'; }
+var UX_SEV = {r: {c: '#e5484d', t: '今日中に直す所あり', s: '今日中に直す', ic: '!'}, o: {c: '#f59e0b', t: '今月中に直す所あり', s: '今月中に直す', ic: '△'}, g: {c: '#30a46c', t: '問題なし', s: '問題なし', ic: '✓'}};
+function uxTip(ev, html){ var t = document.getElementById('uxtip'); if (!t) { document.body.insertAdjacentHTML('beforeend', '<div id="uxtip" class="uxtip"></div>'); t = document.getElementById('uxtip'); } if (!html) { t.style.display = 'none'; return; } t.innerHTML = html; t.style.display = 'block'; var x = ev.clientX + 14, y = ev.clientY + 14; if (x + 230 > window.innerWidth) x = ev.clientX - 240; t.style.left = x + 'px'; t.style.top = y + 'px'; }
+function uxMap(list){
+  var pts = [], noT = [];
+  list.forEach(function(s){
+    var q = s.acq, rate = q && q.rate !== null && q.rate !== undefined && q.target ? q.rate : null;
+    if (s.completion === null || rate === null) { noT.push(s); return; }
+    pts.push({s: s, x: s.completion, y: rate, rate: rate, sev: uxSev(s)});
+  });
+  var avgX = pts.length ? Math.round(pts.reduce(function(t, p){ return t + p.x; }, 0) / pts.length) : 70;
+  var midX = Math.min(90, Math.max(50, avgX));
+  var sm = window.innerWidth < 600, W = sm ? 360 : 640, H = sm ? 330 : 380, L = sm ? 40 : 46, R = 16, T = 18, B = 40, iw = W - L - R, ih = H - T - B;
+  var mxR = pts.reduce(function(m, p){ return Math.max(m, p.y); }, 0), YM = Math.min(150, Math.max(125, Math.ceil(mxR * 1.1 / 25) * 25));
+  var X = function(v){ return L + v / 100 * iw; }, Y = function(v){ return T + ih - Math.min(v, YM) / YM * ih; };
+  var g = '';
+  // 4つのエリア（右上がいちばん良い）
+  g += '<rect x="' + X(midX) + '" y="' + T + '" width="' + (X(100) - X(midX)) + '" height="' + (Y(100) - T) + '" fill="#30a46c" opacity=".07"/>';
+  g += '<rect x="' + L + '" y="' + Y(100) + '" width="' + (X(midX) - L) + '" height="' + (T + ih - Y(100)) + '" fill="#e5484d" opacity=".06"/>';
+  [0, 50, 100, YM].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(v){ g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="mg"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" class="my">' + v + '%</text>'; });
+  [0, 25, 50, 75, 100].forEach(function(v){ g += '<text x="' + X(v) + '" y="' + (H - B + 16) + '" class="mx">' + v + '%</text>'; });
+  g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(100) + '" y2="' + Y(100) + '" class="mref"/><text x="' + (W - R - 4) + '" y="' + (Y(100) - 5) + '" class="mreft">新規の目標ライン</text>';
+  g += '<line x1="' + X(midX) + '" x2="' + X(midX) + '" y1="' + T + '" y2="' + (T + ih) + '" class="mref"/><text x="' + (X(midX) + 4) + '" y="' + (T + 30) + '" class="mreft s">平均 ' + avgX + '%</text>';
+  g += '<text x="' + (W - R - 8) + '" y="' + (T + 16) + '" class="mq good" text-anchor="end">◎ 順調</text>';
+  g += '<text x="' + (L + 8) + '" y="' + (T + 16) + '" class="mq">やることを進めよう</text>';
+  g += '<text x="' + (W - R - 8) + '" y="' + (T + ih - 22) + '" class="mq" text-anchor="end">集客を立て直そう</text>';
+  g += '<text x="' + (L + 8) + '" y="' + (T + ih - 22) + '" class="mq bad">要フォロー</text>';
+  g += '<text x="' + (L + iw / 2) + '" y="' + (H - 4) + '" class="mxl">今月やることの完了率 →</text>';
+  g += '<text transform="translate(12,' + (T + ih / 2) + ') rotate(-90)" class="mxl">新規の着地見込み（目標に対して）→</text>';
+  // 点（悪い順に上に重ねる）
+  pts.sort(function(a, b){ return 'gor'.indexOf(a.sev) - 'gor'.indexOf(b.sev); }).forEach(function(p){
+    var tip = '<b>' + esc(p.s.name) + '</b><span>' + esc(mgLabel(p.s.area)) + '</span>完了率 ' + p.x + '%<br>新規 着地見込み ' + p.s.acq.forecast + '人／目標 ' + p.s.acq.target + '人（' + p.rate + '%）<br><i style="color:' + UX_SEV[p.sev].c + '">● ' + UX_SEV[p.sev].t + '</i>';
+    g += '<g class="mdot" onclick="uxTip(event);openStore(\'' + esc(p.s.name) + '\')" onmousemove="uxTip(event,this.dataset.t)" onmouseleave="uxTip(event)" data-t="' + esc(tip).replace(/"/g, '&quot;') + '">' +
+      '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="14" fill="transparent"/>' +
+      '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="7" fill="' + UX_SEV[p.sev].c + '" stroke="#fff" stroke-width="2"/>' +
+      (p.rate > YM ? '<text x="' + X(p.x).toFixed(1) + '" y="' + (Y(p.y) - 10).toFixed(1) + '" class="mover">▲</text>' : '') + '</g>';
+  });
+  // エリアごとのお店（押せる一覧＝表のかわり）
+  var Q = [{k: 'good', t: '◎ 順調', d: 'やることも集客もOK', f: function(p){ return p.x >= midX && p.rate >= 100; }},
+           {k: 'acq', t: '集客を立て直そう', d: 'やることはできているが新規が足りない', f: function(p){ return p.x >= midX && p.rate < 100; }},
+           {k: 'do', t: 'やることを進めよう', d: '新規は足りているが、やることが遅れ', f: function(p){ return p.x < midX && p.rate >= 100; }},
+           {k: 'bad', t: '要フォロー', d: 'やることも新規も遅れ', f: function(p){ return p.x < midX && p.rate < 100; }}];
+  var qbox = '<div class="mqs">' + Q.map(function(q){
+    var arr = pts.filter(q.f).sort(function(a, b){ return a.rate - b.rate; });
+    return '<div class="mqb ' + q.k + '"><div class="mqh"><b>' + q.t + '</b><em>' + arr.length + '院</em></div><small>' + q.d + '</small><div class="mqn">' +
+      (arr.length ? arr.map(function(p){ return '<button onclick="openStore(\'' + esc(p.s.name) + '\')"><i style="background:' + UX_SEV[p.sev].c + '"></i>' + esc(p.s.name) + '</button>'; }).join('') : '<span class="none">なし</span>') + '</div></div>';
+  }).join('') + '</div>';
+  var leg = '<div class="mleg">' + ['r', 'o', 'g'].map(function(k){ return '<span><i style="background:' + UX_SEV[k].c + '"></i>' + UX_SEV[k].t + '</span>'; }).join('') + '<span class="mhint">点を押すとそのお店が開きます</span></div>';
+  var early = list.some(function(s){ return s.acq && acqEarly(s.acq); });
+  return '<div class="mapw"><svg class="umap" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="全店の状況マップ">' + g + '</svg>' + leg + '</div>' + qbox +
+    (noT.length ? '<div class="mnot">新規の目標がまだないお店（マップに出ていません）：' + noT.map(function(s){ return esc(s.name); }).join('・') + '</div>' : '') +
+    (early ? '<div class="mnot">月初（実働5日未満）のお店は、新規の着地見込みがぶれやすいので参考にしてください。</div>' : '');
+}
+// ---------- ドーナツ：お店の状態の割合 ----------
+function uxDonut(list){
+  var n = {r: 0, o: 0, g: 0}; list.forEach(function(s){ n[uxSev(s)]++; });
+  var tot = list.length || 1, R = 54, C = 2 * Math.PI * R, off = 0, seg = '';
+  ['r', 'o', 'g'].forEach(function(k){ var len = n[k] / tot * C; if (!len) return; seg += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + UX_SEV[k].c + '" stroke-width="20" stroke-dasharray="' + Math.max(0, len - 2).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 70 70)"/>'; off += len; });
+  return '<div class="udon"><svg viewBox="0 0 140 140" class="udsvg" role="img" aria-label="お店の状態の割合"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="#eef3f8" stroke-width="20"/>' + seg + '<text x="70" y="66" class="udn">' + list.length + '</text><text x="70" y="86" class="udl">院</text></svg>' +
+    '<div class="udleg">' + ['r', 'o', 'g'].map(function(k){ return '<button onclick="go(\'alarm\')"' + (k === 'g' ? ' disabled' : '') + '><i style="background:' + UX_SEV[k].c + '">' + UX_SEV[k].ic + '</i><span>' + UX_SEV[k].s + '</span><b>' + n[k] + '<small>院</small></b><em>' + Math.round(n[k] / tot * 100) + '%</em></button>'; }).join('') + '</div></div>';
+}
+// ---------- 横棒：できていないお店が多い項目 ----------
+function uxNgBars(){
+  var st = itemStats().map(function(x){ var j = x.ng.length + x.warn.length + x.ok.length; return {x: x, j: j, ng: x.ng.length}; }).filter(function(r){ return r.j && r.ng; }).sort(function(a, b){ return b.ng - a.ng; }).slice(0, 6);
+  if (!st.length) return '<div class="uokall">✓ できていない項目はありません</div>';
+  var mx = Math.max.apply(null, st.map(function(r){ return r.j; }));
+  return '<div class="ubars">' + st.map(function(r){
+    var p = Math.round(r.ng / r.j * 100);
+    return '<button class="ubar" onclick="openItem(\'' + r.x.key + '\')"><span class="ubl">' + esc(r.x.label) + '</span><span class="ubt"><span class="ubf" style="width:' + (r.ng / mx * 100).toFixed(1) + '%"></span></span><span class="ubn"><b>' + r.ng + '</b>店<small>（' + p + '%）</small></span></button>';
+  }).join('') + '</div>';
+}
+function uxVisual(list){
+  if (list.length < 2) return '';
+  return '<div class="uvis"><div class="uvh"><div><div class="eyebrow2">ひと目でわかる</div><h2>' + esc(levelName()) + 'の状況マップ</h2></div><button class="lnk" onclick="go(\'list\')">表で見る ›</button></div>' +
+    '<div class="uvg"><div class="uvc big"><div class="uvt">お店の分布<small>右上ほど順調。左下のお店から声をかけましょう</small></div>' + uxMap(list) + '</div>' +
+    '<div class="uvside"><div class="uvc"><div class="uvt">お店の状態<small>押すとアラームの一覧</small></div>' + uxDonut(list) + '</div>' +
+    '<div class="uvc"><div class="uvt">できていないお店が多い項目<small>押すと、その項目のお店一覧</small></div>' + uxNgBars() + '</div></div></div></div>';
+}
+var _viewMenuV43 = viewMenu;
+viewMenu = function(){
+  var h = _viewMenuV43(), v = uxVisual(levelStores());
+  var i = h.indexOf('<div class="mgroup">');
+  return i < 0 ? h + v : h.slice(0, i) + v + h.slice(i);
 };
 
 prepare();

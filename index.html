@@ -1075,6 +1075,7 @@ svg.umap{width:100%;height:auto;display:block}
 .umap .mq{font-size:12px;font-weight:700;fill:#9fb2c6}.umap .mq.good{fill:#2b8a56}.umap .mq.bad{fill:#c9363b}
 .umap .mxl{font-size:11px;fill:#617995;text-anchor:middle}
 .umap .mdot{cursor:pointer}.umap .mdot:hover circle+circle{stroke:#142b50;stroke-width:2.5}
+.umap .mlab{fill:#203452;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .umap .mover{font-size:9px;fill:#617995;text-anchor:middle}
 .mleg{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#35506f;margin-top:4px}
 .mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 2px #fff,0 0 0 3px #e3ebf3}
@@ -4231,6 +4232,23 @@ function uxMap(list){
       '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="7" fill="' + UX_SEV[p.sev].c + '" stroke="#fff" stroke-width="2"/>' +
       (p.rate > YM ? '<text x="' + X(p.x).toFixed(1) + '" y="' + (Y(p.y) - 10).toFixed(1) + '" class="mover">▲</text>' : '') + '</g>';
   });
+  // 院名ラベル（重ならない位置をさがして置く。置けない時は点だけ＝マウスを乗せると出る）
+  var fs = sm ? 9 : 11, boxes = [], lab = '';
+  var qt = function(t, x, y, end){ var w = 0; for (var i = 0; i < t.length; i++) w += t.charCodeAt(i) > 255 ? 12 : 7.5; boxes.push({x: end ? x - w : x, y: y - 13, w: w, h: 16}); };
+  qt('◎ 順調', W - R - 8, T + 16, 1); qt('やることを進めよう', L + 8, T + 16); qt('集客を立て直そう', W - R - 8, T + ih - 22, 1); qt('要フォロー', L + 8, T + ih - 22);
+  qt('新規の目標ライン', W - R - 4, Y(100) - 5, 1); qt('平均 100%', X(midX) + 4, T + 30);
+  pts.forEach(function(p){ boxes.push({x: X(p.x) - 8, y: Y(p.y) - 8, w: 16, h: 16}); });
+  var tw = function(t){ var w = 0; for (var i = 0; i < t.length; i++) w += t.charCodeAt(i) > 255 ? fs : fs * .62; return w; };
+  var hit = function(b){ if (b.x < L || b.x + b.w > W - R || b.y < T || b.y + b.h > T + ih) return true; return boxes.some(function(o){ return b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y; }); };
+  pts.slice().sort(function(a, b){ return a.rate - b.rate; }).forEach(function(p){
+    var cx = X(p.x), cy = Y(p.y), w = tw(p.s.name) + 2, h = fs + 3;
+    var cand = [[cx + 10, cy - h / 2], [cx - 10 - w, cy - h / 2], [cx - w / 2, cy - 10 - h], [cx - w / 2, cy + 10], [cx + 8, cy - 8 - h], [cx + 8, cy + 6], [cx - 8 - w, cy - 8 - h], [cx - 8 - w, cy + 6]];
+    for (var i = 0; i < cand.length; i++) {
+      var b = {x: cand[i][0], y: cand[i][1], w: w, h: h};
+      if (!hit(b)) { boxes.push(b); lab += '<text x="' + (b.x + 1).toFixed(1) + '" y="' + (b.y + fs).toFixed(1) + '" class="mlab" style="font-size:' + fs + 'px">' + esc(p.s.name) + '</text>'; return; }
+    }
+  });
+  g += lab;
   // エリアごとのお店（押せる一覧＝表のかわり）
   var Q = [{k: 'good', t: '◎ 順調', d: 'やることも集客もOK', f: function(p){ return p.x >= midX && p.rate >= 100; }},
            {k: 'acq', t: '集客を立て直そう', d: 'やることはできているが新規が足りない', f: function(p){ return p.x >= midX && p.rate < 100; }},
